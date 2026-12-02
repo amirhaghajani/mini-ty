@@ -82,3 +82,39 @@ Our first task is deliberately simple: read a Python source file.
 Before checking types, we need to understand how a program can read another program.
 
 We'll build this project one small step at a time, and eventually use what we learn in Python to build the same little tool in Rust.
+
+## 6. Reading a Python Source File
+
+Our first experiment is simple: read another Python file and display its contents.
+
+We created `examples/samples/example.py`:
+
+```python
+def calculate_price(quantity: int) -> int:
+    return "one hundred"
+
+
+def add(a: int, b: int) -> int:
+    return a + b
+```
+
+Then we created `examples/01_read_source.py`:
+
+```python
+from pathlib import Path
+
+source_file = Path("examples/samples/example.py")
+
+source_code = source_file.read_text()
+
+print(source_code)
+```
+
+There are two important objects here:
+
+- `source_file` is a `Path` object representing the file's location.
+- `source_code` is a string (`str`) containing the file's contents.
+
+At this point, we haven't analyzed or understood the Python code. We've only read it as text.
+
+That's our starting point.
