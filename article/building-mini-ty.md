@@ -204,3 +204,106 @@ This experiment connects directly to concepts from compiler design:
 Python's `ast.parse()` handles the parsing step for us. Later, we'll implement a small part of semantic analysis ourselves: type checking.
 
 At this point, we have parsed the source code, but we haven't checked any types yet.
+
+## 8. Inspecting AST Nodes
+
+Now that we can parse Python source code into an AST, let's inspect its top-level nodes.
+
+Our previous example contained only two function definitions. This time, we want to see what happens when a Python file contains different kinds of statements.
+
+We created a new sample file, `examples/samples/example_03.py`:
+
+```python
+price = 100
+
+class Product:
+    pass
+
+
+def calculate_price(quantity: int) -> int:
+    return "one hundred"
+
+
+def add(a: int, b: int) -> int:
+    return a + b
+```
+
+Notice that we have an assignment, a class, and two functions.
+
+We created `examples/03_inspect_ast.py`:
+
+```python
+import ast
+from pathlib import Path
+
+source_file = Path("examples/samples/example_03.py")
+source_code = source_file.read_text()
+
+tree = ast.parse(source_code)
+
+for node in tree.body:
+    print("Node type:", type(node).__name__)
+
+    if isinstance(node, ast.FunctionDef):
+        print("Function name:", node.name)
+
+    print("---")
+```
+
+Run it:
+
+```bash
+uv run examples/03_inspect_ast.py
+```
+
+The output is:
+
+```text
+Node type: Assign
+---
+Node type: ClassDef
+---
+Node type: FunctionDef
+Function name: calculate_price
+---
+Node type: FunctionDef
+Function name: add
+---
+```
+
+### Understanding the results
+
+We discovered three important things.
+
+**1. `tree.body` is a list of AST nodes.**
+
+A Python module can contain multiple top-level statements: assignments, imports, classes, functions, and more.
+
+That's why Python stores these statements in a list rather than expecting a single entry point.
+
+**2. Different statements have different node types.**
+
+For example:
+
+- `Assign` represents an assignment.
+- `ClassDef` represents a class definition.
+- `FunctionDef` represents a function definition.
+
+**3. `isinstance()` helps us identify specific nodes.**
+
+```python
+if isinstance(node, ast.FunctionDef):
+    print("Function name:", node.name)
+```
+
+We use this condition because we only want function definitions.
+
+Not every AST node has a `.name` attribute. By checking its type first, we can safely access attributes specific to function definitions.
+
+### Why does this matter for mini-ty?
+
+Eventually, our type checker needs to find functions, inspect their parameters, understand their annotations, and analyze their return statements.
+
+We now know how to find function definitions in a Python file.
+
+**Next, we'll explore what's inside a `FunctionDef` node.**
