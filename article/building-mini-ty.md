@@ -118,3 +118,89 @@ There are two important objects here:
 At this point, we haven't analyzed or understood the Python code. We've only read it as text.
 
 That's our starting point.
+
+## 7. From Source Code to AST
+
+Reading source code gives us a string, but a type checker needs to understand the structure of the program.
+
+Python provides a built-in module called `ast` (Abstract Syntax Tree) that can parse source code and represent its structure.
+
+We created `examples/02_parse_source.py`:
+
+```python
+import ast
+from pathlib import Path
+
+source_file = Path("examples/samples/example.py")
+source_code = source_file.read_text()
+
+tree = ast.parse(source_code)
+
+print(ast.dump(tree, indent=4))
+```
+
+The important operation is:
+
+```python
+tree = ast.parse(source_code)
+```
+
+It takes our source code string and returns an AST.
+
+We can display that structure using:
+
+```python
+print(ast.dump(tree, indent=4))
+```
+
+The output contains nodes such as:
+
+```text
+Module(
+    body=[
+        FunctionDef(
+            name='calculate_price',
+            ...
+        )
+    ]
+)
+```
+
+This is a major change in how we work with the source code.
+
+Instead of treating the program as plain text, we can now inspect its individual components.
+
+### What is a FunctionDef?
+
+For example:
+
+```python
+def add(a: int, b: int) -> int:
+    return a + b
+```
+
+Python represents this function using a `FunctionDef` node.
+
+That node contains information such as:
+
+- `name`: the function name.
+- `args`: the function parameters.
+- `body`: the statements inside the function.
+- `returns`: the return type annotation.
+- `decorator_list`: the function's decorators.
+
+The body is also represented by AST nodes, not just stored as a string.
+
+This is exactly what we need for our future type checker: the ability to inspect functions, their parameters, annotations, and return statements.
+
+### An important compiler connection
+
+This experiment connects directly to concepts from compiler design:
+
+- Lexical analysis turns characters into tokens.
+- Parsing analyzes the grammar and constructs a syntax tree.
+- Semantic analysis checks whether the program makes sense according to language rules.
+
+Python's `ast.parse()` handles the parsing step for us. Later, we'll implement a small part of semantic analysis ourselves: type checking.
+
+At this point, we have parsed the source code, but we haven't checked any types yet.
